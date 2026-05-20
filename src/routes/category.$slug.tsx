@@ -2,11 +2,13 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { SiteLayout } from "../components/SiteLayout";
 import { StaggerHeadline, Reveal } from "../components/Reveal";
 import { ArticleCard } from "../components/ArticleCard";
-import { categories, getByCategory } from "../lib/data";
+import { categories, getByCategory, type Article } from "../lib/data";
+
+type LoaderData = { cat: (typeof categories)[number]; items: Article[] };
 
 export const Route = createFileRoute("/category/$slug")({
   component: CategoryPage,
-  loader: ({ params }) => {
+  loader: ({ params }): LoaderData => {
     const cat = categories.find((c) => c.slug === params.slug);
     if (!cat) throw notFound();
     return { cat, items: getByCategory(params.slug) };
@@ -14,7 +16,7 @@ export const Route = createFileRoute("/category/$slug")({
 });
 
 function CategoryPage() {
-  const { cat, items } = Route.useLoaderData();
+  const { cat, items } = Route.useLoaderData() as LoaderData;
   return (
     <SiteLayout>
       <div className="mx-auto max-w-7xl px-4 py-10">

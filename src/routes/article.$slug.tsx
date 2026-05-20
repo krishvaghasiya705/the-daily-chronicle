@@ -2,12 +2,12 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { SiteLayout } from "../components/SiteLayout";
 import { StaggerHeadline, Reveal } from "../components/Reveal";
 import { ArticleCard } from "../components/ArticleCard";
-import { getArticle, articles } from "../lib/data";
+import { getArticle, articles, type Article } from "../lib/data";
 import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/article/$slug")({
   component: ArticlePage,
-  loader: ({ params }) => {
+  loader: ({ params }): Article => {
     const a = getArticle(params.slug);
     if (!a) throw notFound();
     return a;
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/article/$slug")({
 });
 
 function ArticlePage() {
-  const a = Route.useLoaderData();
+  const a = Route.useLoaderData() as Article;
   const related = articles.filter((x) => x.slug !== a.slug && x.category === a.category).slice(0, 3);
   const [progress, setProgress] = useState(0);
 
